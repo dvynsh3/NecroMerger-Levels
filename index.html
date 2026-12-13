@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Level-up Guide</title>
+<meta name="description" content="What unlocks next in NecroMerger, for your level and run.">
+<meta name="theme-color" content="#1c0b22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="head">
+  <div class="field">
+    <label for="lvl">Level</label>
+    <div class="stepper">
+      <button type="button" id="minus" aria-label="Level down">−</button>
+      <input id="lvl" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done">
+      <button type="button" id="plus" aria-label="Level up">+</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="max">Run max</label>
+    <select id="max"></select>
+  </div>
+  <div class="field">
+    <label for="bonus">Craving bonus</label>
+    <div class="pct"><span>+</span><input id="bonus" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"><span>%</span></div>
+  </div>
+  <p class="hint">Your craving bonus is in the game under Settings, in the “%” menu.</p>
+</header>
+
+<main>
+  <section id="timeline" class="view" hidden></section>
+  <section id="overview" class="view"></section>
+  <section id="levels" class="view" hidden></section>
+  <section id="feats" class="view" hidden></section>
+</main>
+
+<nav id="nav" aria-label="Sections">
+  <button type="button" data-tab="timeline"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2v10H2zM1 2h4v2H1zM1 8h4v2H1zM6 2h5v2H6zM6 8h5v2H6z"/></svg>Timeline</button>
+  <button type="button" data-tab="overview"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z"/></svg>Overview</button>
+  <button type="button" data-tab="levels"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 8h3v3H1zM4.5 5h3v6h-3zM8 1h3v10H8z"/></svg>Levels</button>
+  <button type="button" data-tab="feats"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h8v1h1v3h-1v2H8v1H7v2h2v1H3V9h2V8H4V7H2V5H1V2h1zM2 3v2h1V3zm7 0v2h1V3z"/></svg>Feats</button>
+</nav>
+
+<dialog id="dlg">
+  <div class="bar"><h2 id="dlg-title"></h2></div>
+  <div id="dlg-body"></div>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="data.js"></script>
+<script src="sprites.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
