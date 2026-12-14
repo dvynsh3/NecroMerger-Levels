@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Phones get one 390px-wide layout scaled to their screen; tablets and up keep the device width. -->
+<meta name="viewport" content="width=390, viewport-fit=cover">
+<script>if (Math.min(screen.width, screen.height) >= 600) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1, viewport-fit=cover'</script>
 <title>Level-up Guide</title>
 <meta name="description" content="What unlocks next in NecroMerger, for your level and run.">
 <meta name="theme-color" content="#0a1f46">
@@ -16,9 +18,9 @@
   <div class="field">
     <label for="lvl">Level</label>
     <div class="stepper">
-      <button type="button" id="minus" aria-label="Level down">−</button>
+      <button type="button" id="minus" aria-label="Level down"><svg viewBox="0 0 6 6" aria-hidden="true"><path d="M0 2h6v2H0z"/></svg></button>
       <input id="lvl" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done">
-      <button type="button" id="plus" aria-label="Level up">+</button>
+      <button type="button" id="plus" aria-label="Level up"><svg viewBox="0 0 6 6" aria-hidden="true"><path d="M2 0h2v2h2v2H4v2H2V4H0V2h2z"/></svg></button>
     </div>
   </div>
   <div class="field">
@@ -27,7 +29,7 @@
   </div>
   <div class="field">
     <label for="bonus">Craving bonus</label>
-    <div class="pct"><span>+</span><input id="bonus" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Craving bonus percent"><span>%</span></div>
+    <div class="pct"><svg viewBox="0 0 6 6" aria-hidden="true"><path d="M2 0h2v2h2v2H4v2H2V4H0V2h2z"/></svg><input id="bonus" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Craving bonus percent"><span>%</span></div>
   </div>
 </header>
 

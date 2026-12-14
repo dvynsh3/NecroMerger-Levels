@@ -289,50 +289,55 @@ function renderOverview() {
   const b = band(L);
   if (b) {
     const f = cravingFood(b.food), n = L < S.max ? Math.ceil(reward(L+1).food/f) : 0, on = activeBlocks();
-    const pool = list => {
-      const got = new Set();
-      return `<span class="pool">${list.filter(e => !got.has(e[1]) && got.add(e[1])).map(e => `<span title="${e[0]}× ${e[1]}">${img(e[2],'')}<em>${e[0]}</em></span>`).join('')}</span>`;
-    };
-    const rest = b.r.filter(e => !on.some(x => isCreature(e[1],x)));
-    const group = (name, list) => list.length ? `<span class="group"><span class="gname">${name}</span>${pool(list)}</span>` : '';
-    h += `<button type="button" class="bone tile" data-go="cravings"><h3>Cravings, ${slotsAt(L)} slot${slotsAt(L)>1?'s':''}</h3>
+    const uniq = list => { const got = new Set(); return list.filter(e => !got.has(e[1]) && got.add(e[1])); };
+    const sc = uniq(b.s), rest = uniq(b.r.filter(e => !on.some(x => isCreature(e[1],x))));
+    const group = (cls, name, list) => list.length ? `<span class="group ${cls}"><span class="gname">${name}</span><span class="pool">${list.map(e => `<span title="${e[0]}× ${e[1]}">${img(e[2],'')}<em>${e[0]}</em></span>`).join('')}</span></span>` : '';
+    h += `<button type="button" class="bone tile cravetile" data-go="cravings"><h3>Cravings, ${slotsAt(L)} slot${slotsAt(L)>1?'s':''}</h3>
       <span class="crave-line">${food(f)}<span>${n ? `≈ ${fmt(n)} to level up` : 'run complete'}</span></span>
-      ${group('Scripted', b.s)}${group(b.s.length ? 'Other cravings' : 'Random cravings', rest)}</button>`;
+      <span class="split${sc.length && rest.length ? ' two' : ''}">${group('scripted', 'Scripted', sc)}${group('rest', sc.length ? 'Other cravings' : 'Random cravings', rest)}</span></button>`;
   } else h += `<button type="button" class="bone tile" data-go="cravings"><h3>Cravings</h3><p>Start at level 3</p></button>`;
 
-  h += `<div class="tiles">`;
+  const tiles = [];
   if (!done.lair) {
     const i = LAIR.filter(x => x[0] <= L).length-1, [,w,ht] = LAIR[i], nx = LAIR[i+1];
-    h += tile('lair','Lair', `${miniLair(w,ht,nx[1],nx[2])}<span>${w}×${ht}</span>`, `${nx[1]}×${nx[2]} at level ${nx[0]}`);
+    tiles.push(tile('lair','Lair', `${miniLair(w,ht,nx[1],nx[2])}<span>${w}×${ht}</span>`, `${nx[1]}×${nx[2]} at level ${nx[0]}`));
   }
   if (!done.forgotten) {
     const nl = nextOf([35,45,55,65,75,85,95]), add = DATA.forgotten.filter(f => f.l === nl);
-    h += tile('forgotten','Forgotten Minions', add.map(f => img(f.icon,'')).join(''), `${DATA.forgotten.filter(f=>f.l<=S.level).length} of 21. Next at level ${nl}${overMax(nl)}`, false, 'trio');
+    tiles.push(tile('forgotten','Forgotten Minions', add.map(f => img(f.icon,'')).join(''), `${DATA.forgotten.filter(f=>f.l<=S.level).length} of 21. Next at level ${nl}${overMax(nl)}`, false, 'trio'));
   }
   if (!done.champions) {
     const c = nextChamp();
-    h += tile('champions','Next champion', img(c.img,'') + (c.l ? `Lvl ${c.l}` : `Tier ${c.tier}`), c.name + overMax(c.l||0), (c.tier && !champOpen(c)) || spoil(c.l||0));
+    tiles.push(tile('champions','Next champion', img(c.img,'') + (c.l ? `Lvl ${c.l}` : `Tier ${c.tier}`), c.name + overMax(c.l||0), (c.tier && !champOpen(c)) || spoil(c.l||0)));
   }
   if (!done.daily) {
     const d = DAILY.find(x => x[0] > S.level);
-    h += d ? tile('daily','Daily things', img(d[1],'')+`Lvl ${d[0]}`, `${d[1]} is next`)
-           : tile('daily','Daily things', img('The Body Snatcher','')+'Later', 'Body Snatcher needs the Time Machine');
+    tiles.push(d ? tile('daily','Daily things', img(d[1],'')+`Lvl ${d[0]}`, `${d[1]} is next`)
+           : tile('daily','Daily things', img('The Body Snatcher','')+'Later', 'Body Snatcher needs the Time Machine'));
   }
   if (!done.spell) {
     const nx = nextOf(SPELL);
-    h += tile('spell','Spell book', `${img('SpellBook Button 0','')}${SPELL.indexOf(nx) ? `Page ${SPELL.indexOf(nx)}` : 'None'}`, `Page ${SPELL.indexOf(nx)+1} at level ${nx}${overMax(nx)}`);
+    tiles.push(tile('spell','Spell book', `${img('SpellBook Button 0','')}${SPELL.indexOf(nx) ? `Page ${SPELL.indexOf(nx)}` : 'None'}`, `Page ${SPELL.indexOf(nx)+1} at level ${nx}${overMax(nx)}`));
   }
   if (!done.events) {
     const e = EVENTS.find(x => x[0] > seen());
-    h += tile('events','Events', `Lvl ${e[0]}`, `${e[1]} unlocks`);
+    tiles.push(tile('events','Events', `Lvl ${e[0]}`, `${e[1]} unlocks`));
   }
   if (S.max >= 200) {
     const n = legendaryNext(1)[0];
-    h += tile('legendary','Legendary cravings', n ? `Lvl ${legLevel(n)}` : 'All done', n ? 'Next one' : '', n && spoil(legLevel(n)));
+    tiles.push(tile('legendary','Legendary cravings', n ? `Lvl ${legLevel(n)}` : 'All done', n ? 'Next one' : '', n && spoil(legLevel(n))));
   }
   const f = DATA.feats[S.tier-1];
-  h += tile('feats',`Feats, tier ${S.tier}`, `${img(f.icon,'')}<span>${doneCount(S.tier)}/4</span>`, `Unlocks ${f.unlock}`);
-  h += `</div>`;
+  tiles.push(tile('feats',`Feats, tier ${S.tier}`, `${img(f.icon,'')}<span>${doneCount(S.tier)}/4</span>`, `Unlocks ${f.unlock}`));
+  const slim = t => t.replace('class="tile ', 'class="tile strip ');
+  /* late in the game little is left to unlock: slim strips, and cravings get the space */
+  const sparse = tiles.length <= 2;
+  $('overview').classList.toggle('sparse', sparse);
+  if (sparse) h += tiles.map(slim).join('');
+  else {
+    const last = tiles.length % 2 ? slim(tiles.pop()) : '';
+    h += `<div class="tiles">${tiles.join('')}</div>${last}`;
+  }
   $('overview').innerHTML = h;
 }
 
@@ -350,8 +355,8 @@ function renderTimeline() {
     const b = DATA.bands.find(b => b.lo === n);
     if (b) x.push(`Cravings ${n===3?'start at':'now give'} ${food(cravingFood(b.food))}`);
     if (n > 100) for (let k = 1; k <= 302; k++) if (legLevel(k) === n) x.push(`Legendary craving ${k}${LEG_SCRIPT[k] ? ': '+LEG_SCRIPT[k] : ''}`);
-    const inner = `<div class="grow">${r.text}${n>1?`<br><span class="tag">${food(r.food)}</span>`:''}${x.map(t => `<div class="extra">${t}</div>`).join('')}</div>${img(r.icon,'ico sm')}`;
-    rows += `<div class="lv${n<=L?' done':''}${n===L?' here':''}" ${n===L?'id="here" aria-current="step"':''}><span class="n">${n}</span>${veil(n,'t'+n,`<div style="display:flex;gap:8px">${inner}</div>`).replace('class="spoil"','class="spoil grow"')}</div>`;
+    const inner = `<div class="grow">${r.text}${n>1?`<br><span class="need">${food(r.food)}</span>`:''}${x.map(t => `<div class="extra">${t}</div>`).join('')}</div>${img(r.icon,'ico')}`;
+    rows += `<div class="lv${n<=L?' done':''}${n===L?' here':''}" ${n===L?'id="here" aria-current="step"':''}><span class="n">${n}</span>${veil(n,'t'+n,`<div class="lvrow">${inner}</div>`).replace('class="spoil"','class="spoil grow"')}</div>`;
   }
   $('timeline').innerHTML = `<div class="tl-top"><span><b class="num">Level ${L} of ${S.max}</b><br><span class="tag">${S.max-L} to go</span></span><button type="button" class="btn" data-hide>${S.hideDone?'Show previous':'Hide previous'}</button></div>
     ${rows}<div class="end">Time Machine: run max ${S.max} reached</div>`;
@@ -364,9 +369,9 @@ function tierCard(t, current) {
   if (!f) return `<article class="tier"><div class="rod"><h2>The end</h2></div><div class="paper"><p class="unlock">Tier 39 is the last one.</p></div></article>`;
   const need = TIER_FOR[S.max] < t ? MAXES.find(m => TIER_FOR[m] >= t) : null;
   const complete = doneCount(t) === 4;
-  const unlock = complete && current && t < 39
-    ? `<div class="unlock">${img(f.icon,'')}<button type="button" data-tier="1">Done! Move to tier ${t+1}</button></div>`
-    : `<div class="unlock">${img(f.icon,'')}${complete ? 'Unlocked' : 'Unlocks'} ${f.unlock}</div>`;
+  const prize = `<span class="prize"><small>${complete ? 'Unlocked' : 'Tier reward'}</small><b>${f.unlock.replace(/^the /,'')}</b></span>`;
+  const move = complete && current && t < 39 ? `<button type="button" data-tier="1">Go to tier ${t+1}</button>` : '';
+  const unlock = `<div class="unlock${complete ? ' got' : ''}">${img(f.icon,'')}${prize}${move}</div>`;
   return `<article class="tier"><div class="rod"><h2>Tier ${t}</h2><span>${need ? `max ${need}` : `${doneCount(t)}/4`}</span></div>
     <div class="paper">${unlock}<div class="tasks">${f.tasks.map(([task,ti,rw,ri],i) =>
       `<button type="button" class="task" data-task="${t}-${i}" aria-pressed="${isDone(t,i)}"><span class="art">${img(ti,'')}</span><span class="what"><span class="name">${task.replace(/\.$/,'')}</span><span class="rw">${img(ri,'')}${rw}</span></span><span class="tick" aria-hidden="true"><svg viewBox="0 0 9 7"><path d="M0 3h2v1h1v1h1V4h1V3h1V2h1V1h1V0h1v2H8v1H7v1H6v1H5v1H4v1H3V6H2V5H1V4H0z"/></svg></span></button>`).join('')}</div></div></article>`;
