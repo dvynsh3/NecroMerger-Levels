@@ -18,13 +18,13 @@ Devourer level, run max and craving bonus. Works offline once opened.
 |---|---|
 | `index.html`, `style.css`, `app.js` | The app |
 | `data.js` | Level rewards, cravings, feats and Forgotten Minions |
-| `sprites.js` | Game images |
+| `sprites.js`, `art-*.png`, `*.woff2` | Game images, frames and fonts |
 | `sw.js`, `manifest.webmanifest`, icons | Offline use and installing |
 
 When you change a file, raise `VERSION` in `sw.js` so phones fetch the new copy.
 Open the app twice to see an update.
 
 ## Credits
-Fan-made and not affiliated with the makers of NecroMerger. Data and images come
-from the NecroMerger Wiki; the game and its art belong to their owners.
-The Pixelify Sans font is used under the SIL Open Font License (`PixelifySans-OFL.txt`).
+Fan-made and not affiliated with the makers of NecroMerger. Data, images, frame
+artwork and the NecroText font come from the NecroMerger Wiki; the game and its
+art belong to their owners. Nunito is used under the SIL Open Font License.

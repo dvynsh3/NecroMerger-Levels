@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Level-up Guide</title>
 <meta name="description" content="What unlocks next in NecroMerger, for your level and run.">
-<meta name="theme-color" content="#1c0b22">
+<meta name="theme-color" content="#0a1f46">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26,10 +26,9 @@
     <select id="max"></select>
   </div>
   <div class="field">
-    <label for="bonus">Craving bonus</label>
-    <div class="pct"><span>+</span><input id="bonus" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"><span>%</span></div>
+    <label for="bonus">Bonus, from Settings “%”</label>
+    <div class="pct"><span>+</span><input id="bonus" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Craving bonus percent"><span>%</span></div>
   </div>
-  <p class="hint">Your craving bonus is in the game under Settings, in the “%” menu.</p>
 </header>
 
 <main>
@@ -40,16 +39,18 @@
 </main>
 
 <nav id="nav" aria-label="Sections">
-  <button type="button" data-tab="timeline"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h2v10H2zM1 2h4v2H1zM1 8h4v2H1zM6 2h5v2H6zM6 8h5v2H6z"/></svg>Timeline</button>
-  <button type="button" data-tab="overview"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z"/></svg>Overview</button>
-  <button type="button" data-tab="levels"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 8h3v3H1zM4.5 5h3v6h-3zM8 1h3v10H8z"/></svg>Levels</button>
-  <button type="button" data-tab="feats"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h8v1h1v3h-1v2H8v1H7v2h2v1H3V9h2V8H4V7H2V5H1V2h1zM2 3v2h1V3zm7 0v2h1V3z"/></svg>Feats</button>
+  <button type="button" data-tab="timeline"><img data-sprite="Tablet Button 0" alt="">Timeline</button>
+  <button type="button" data-tab="overview"><img data-sprite="Devourer 1" alt="">Overview</button>
+  <button type="button" data-tab="levels"><img data-sprite="Valuable Chest" alt="">Levels</button>
+  <button type="button" data-tab="feats"><img data-sprite="SpellBook Button 0" alt="">Feats</button>
 </nav>
 
 <dialog id="dlg">
-  <div class="bar"><h2 id="dlg-title"></h2></div>
-  <div id="dlg-body"></div>
-  <form method="dialog"><button class="btn">Close</button></form>
+  <div class="bone">
+    <div class="bar"><h2 id="dlg-title"></h2></div>
+    <div id="dlg-body"></div>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 
