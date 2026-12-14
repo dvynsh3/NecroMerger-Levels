@@ -27,4 +27,4 @@ Open the app twice to see an update.
 ## Credits
 Fan-made and not affiliated with the makers of NecroMerger. Data, images, frame
 artwork and the NecroText font come from the NecroMerger Wiki; the game and its
-art belong to their owners. Nunito is used under the SIL Open Font License.
+art belong to their owners.

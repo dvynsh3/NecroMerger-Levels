@@ -36,7 +36,8 @@ const LEG_POOLS = [ /* [up to craving number, pool] */
 /* ---------- state ---------- */
 const KEY = 'nmlg.state';
 const S = {level:1, max:50, bonus:0, blocks:[], tier:1, floor:1, done:{}, hideDone:false};
-try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
+let stored = null;
+try { stored = JSON.parse(localStorage.getItem(KEY)); Object.assign(S, stored || {}); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 let tab = 'overview';
 const revealed = new Set();
@@ -51,10 +52,10 @@ const reward = n => {
   const [,text,icon] = DATA.rewards[((n-101)%100)+101]; /* rewards repeat every 100 levels past 100 */
   return {food:10000000 + 500000*(n-100), text, icon};
 };
-/* Unlocks stay after a Time Machine run, so they follow the highest level ever reached:
-   this run's level, or the previous run's max. Lair, cravings and blocks reset with the run. */
-const reached = () => Math.max(S.level, MAXES[MAXES.indexOf(S.max)-1] || 0);
-const spoil = l => l > 100 && l > reached();
+/* Only events stay unlocked after a Time Machine run; everything else follows this run's level.
+   "seen" is the highest level ever reached: the previous run's max, or this run's level. */
+const seen = () => Math.max(S.level, MAXES[MAXES.indexOf(S.max)-1] || 0);
+const spoil = l => l > 100 && l > seen();
 const veil = (l, key, html) => spoil(l) && !revealed.has(key)
   ? `<div class="spoil" data-spoil="${key}" tabindex="0" role="button" aria-label="Show spoiler"><div>${html}</div></div>` : html;
 const band = l => [...DATA.bands].reverse().find(b => b.lo <= l);
@@ -64,22 +65,23 @@ const blockSlots = () => S.max >= 100 ? 5 : 3;
 const canBlock = () => S.max >= 60;
 const activeBlocks = () => canBlock() ? S.blocks.filter(n => BLOCKABLE.some(b => b[0]===n && b[1] <= S.level)).slice(0, blockSlots()) : [];
 const isCreature = (entry, name) => entry.startsWith(name);
-const nextOf = list => list.find(x => x > reached());
+const nextOf = list => list.find(x => x > S.level);
 const food = n => `<span class="fd">${fmt(n)}<img src="${SPRITES.Food}" alt="food"></span>`;
 /* level a feat task asks for, or 0 */
 const taskLevel = t => +(t.match(/Reach (?:the )?Devourer level (\d+)/i)?.[1] || 0);
-const featFloor = () => DATA.feats.reduce((best,f) => f.tasks.some(t => taskLevel(t[0]) && taskLevel(t[0]) <= reached()) ? f.n : best, 1);
+const featFloor = () => DATA.feats.reduce((best,f) => f.tasks.some(t => taskLevel(t[0]) && taskLevel(t[0]) <= S.level) ? f.n : best, 1);
 const isDone = (tier, i) => {
   const set = S.done[tier+'-'+i];
   if (set !== undefined) return !!set;
   const need = taskLevel(DATA.feats[tier-1].tasks[i][0]);
-  return tier < featFloor() || (need > 0 && need <= reached());
+  return tier < featFloor() || (need > 0 && need <= S.level);
 };
 const doneCount = tier => [0,1,2,3].filter(i => isDone(tier,i)).length;
-/* move up to the tier your level implies, once each time that tier rises */
+/* follow the tier your level implies when it rises; on a drop, only if you were still sitting on it */
 function applyFloor() {
   const f = featFloor();
   if (f > S.floor) S.tier = Math.max(S.tier, f);
+  else if (f < S.floor && S.tier === S.floor) S.tier = f;
   S.floor = f;
 }
 const overMax = l => l > S.max ? ', past this run’s max' : '';
@@ -90,20 +92,20 @@ const nextBox = html => `<div class="next">${html}</div>`;
 
 /* ---------- what is finished ---------- */
 function finished() {
-  const R = reached();
+  const L = S.level;
   return {
-    lair: S.level >= 84, forgotten: R >= 95, spell: R >= 88, events: R >= 42,
-    daily: R >= 35 && S.max > 40,
-    champions: R >= 79 && S.tier >= 30
+    lair: L >= 84, forgotten: L >= 95, spell: L >= 88, events: seen() >= 42,
+    daily: L >= 35 && S.max > 40,
+    champions: L >= 79 && S.tier >= 30
   };
 }
 
 /* ---------- Levels tab cards ---------- */
 function rewardsCard() {
   let rows = '';
-  for (let n = S.level+1; n <= Math.min(S.level+3, 900); n++) {
+  for (let n = S.level+1; n <= Math.min(S.level+5, 900); n++) {
     const r = reward(n);
-    rows += veil(n, 'r'+n, `<div class="row">${img(r.icon)}<div class="grow"><b class="num">Level ${n}</b> ${needsRun(n)}<br>${r.text}</div><span class="num">${food(r.food)}</span></div>`);
+    rows += veil(n, 'r'+n, `<div class="row">${img(r.icon)}<div class="grow"><b class="lvl">Lvl ${n}</b> ${needsRun(n)}<br>${r.text}</div><span class="num">${food(r.food)}</span></div>`);
   }
   if (S.level >= S.max) rows = `<p class="note">You’ve reached this run’s max. Time to use the Time Machine.</p>` + rows;
   return card('rewards','Level rewards', rows);
@@ -206,15 +208,16 @@ function minionDialog(name) {
   $('dlg').showModal();
 }
 function forgottenCard() {
-  const have = DATA.forgotten.filter(f => f.l <= reached()), nl = nextOf([35,45,55,65,75,85,95]);
+  const have = DATA.forgotten.filter(f => f.l <= S.level), nl = nextOf([35,45,55,65,75,85,95]);
   let h = '';
   if (nl) h += `<h3 class="sub">Added at level ${nl} ${needsRun(nl)}</h3><div class="minions">${DATA.forgotten.filter(f => f.l === nl).map(minion).join('')}</div>`;
   h += `<h3 class="sub">Your pool, ${have.length} of ${DATA.forgotten.length}</h3><div class="minions">${have.map(minion).join('')}</div>`;
+  if (!have.length) h += `<p class="note">None yet in this run.</p>`;
   h += `<p class="note">Tap a minion for its recipe and effect. Needs the Ancient Tablet.</p>`;
   return card('forgotten','Forgotten Minions', h);
 }
 
-const champOpen = c => c.tier ? S.tier >= c.tier : reached() >= c.l;
+const champOpen = c => c.tier ? S.tier >= c.tier : S.level >= c.l;
 const champWhen = c => c.tier ? `Feat tier ${c.tier}` : `Level ${c.l}`;
 function champBlock(c) {
   const h = `<div class="row">${img(c.img,'ico big')}<div class="grow"><b class="num">${c.name}</b><br><span class="tag">${champWhen(c)}. Merge ${c.from}</span></div></div>
@@ -234,7 +237,7 @@ function championsCard() {
 }
 
 function dailyCard() {
-  const R = reached();
+  const R = S.level;
   const cell = (n, state) => `<div class="cell">${img(n)}<span class="grow">${n.replace('The ','')}<br><span class="tag">${state}</span></span></div>`;
   const cells = DAILY.map(([l,n]) => cell(n, R>=l ? 'unlocked' : 'level '+l)).join('')
     + cell('The Body Snatcher', S.max>40 ? 'unlocked' : 'after Time Machine');
@@ -243,13 +246,13 @@ function dailyCard() {
 
 function spellCard() {
   const nx = nextOf(SPELL);
-  const h = `<div class="pages">${SPELL.map((l,i) => `<div class="page${reached()<l?' off':''}">${i+1}<small>Lv ${l}</small></div>`).join('')}</div>`
+  const h = `<div class="pages">${SPELL.map((l,i) => `<div class="page${S.level<l?' off':''}">${i+1}<small>Lvl ${l}</small></div>`).join('')}</div>`
     + (nx ? `<div class="next">Page ${SPELL.indexOf(nx)+1} at <b>level ${nx}</b> ${needsRun(nx)}</div>` : '');
   return card('spell','Spell book', h);
 }
 
 function eventsCard() {
-  const h = EVENTS.map(([l,n,c]) => `<div class="row"><span class="grow">${n}${c?`<br><span class="tag">${c}</span>`:''}</span><span class="tag">${reached()>=l?'unlocked':'level '+l}</span></div>`).join('');
+  const h = EVENTS.map(([l,n,c]) => `<div class="row"><span class="grow">${n}${c?`<br><span class="tag">${c}</span>`:''}</span><span class="tag">${seen()>=l?'unlocked':'level '+l}</span></div>`).join('');
   return card('events','Events', h);
 }
 
@@ -276,21 +279,25 @@ function renderOverview() {
   let h = `<button type="button" class="hero bone" data-go="rewards"><span class="hero-top">${img(devourer(L),'dev')}`;
   if (L < S.max) {
     const r = reward(L+1);
-    h += `<span class="grow" style="flex:1;min-width:0"><strong>Level ${L+1}</strong><span class="what">${spoil(L+1) ? 'Spoiler' : r.text}</span>${food(r.food)}</span>${spoil(L+1)?'':img(r.icon)}`;
+    h += `<span class="grow" style="flex:1;min-width:0"><strong>Lvl ${L+1}</strong><span class="what">${spoil(L+1) ? 'Spoiler' : r.text}</span>${food(r.food)}</span>${spoil(L+1)?'':img(r.icon)}`;
   } else h += `<span><strong>Run complete</strong><span class="what">Time to use the Time Machine.</span></span>`;
   h += `</span>${xp}`;
   const later = [L+2, L+3].filter(n => n <= S.max);
-  if (later.length) h += `<span class="after">${later.map(n => spoil(n) ? `<span>Spoiler</span>` : `<span><b class="num">${n}</b>${img(reward(n).icon,'ico sm')}${food(reward(n).food)}</span>`).join('')}</span>`;
+  if (later.length) h += `<span class="after">${later.map(n => spoil(n) ? `<span>Spoiler</span>` : `<span><b class="lvl">Lvl ${n}</b>${img(reward(n).icon,'ico sm')}${food(reward(n).food)}</span>`).join('')}</span>`;
   h += `</button>`;
 
   const b = band(L);
   if (b) {
     const f = cravingFood(b.food), n = L < S.max ? Math.ceil(reward(L+1).food/f) : 0, on = activeBlocks();
-    const seen = new Set();
-    const icons = [...b.s, ...b.r.filter(e => !on.some(x => isCreature(e[1],x)))].filter(e => !seen.has(e[1]) && seen.add(e[1]));
+    const pool = list => {
+      const got = new Set();
+      return `<span class="pool">${list.filter(e => !got.has(e[1]) && got.add(e[1])).map(e => `<span title="${e[0]}× ${e[1]}">${img(e[2],'')}<em>${e[0]}</em></span>`).join('')}</span>`;
+    };
+    const rest = b.r.filter(e => !on.some(x => isCreature(e[1],x)));
+    const group = (name, list) => list.length ? `<span class="group"><span class="gname">${name}</span>${pool(list)}</span>` : '';
     h += `<button type="button" class="bone tile" data-go="cravings"><h3>Cravings, ${slotsAt(L)} slot${slotsAt(L)>1?'s':''}</h3>
-      <span class="crave-line" style="width:100%">${food(f)}<span>${n ? `≈ ${fmt(n)} to level up` : 'run complete'}</span></span>
-      <span class="pool">${icons.map(e => `<span title="${e[0]}× ${e[1]}">${img(e[2],'')}<em>${e[0]}</em></span>`).join('')}</span></button>`;
+      <span class="crave-line">${food(f)}<span>${n ? `≈ ${fmt(n)} to level up` : 'run complete'}</span></span>
+      ${group('Scripted', b.s)}${group(b.s.length ? 'Other cravings' : 'Random cravings', rest)}</button>`;
   } else h += `<button type="button" class="bone tile" data-go="cravings"><h3>Cravings</h3><p>Start at level 3</p></button>`;
 
   h += `<div class="tiles">`;
@@ -300,28 +307,28 @@ function renderOverview() {
   }
   if (!done.forgotten) {
     const nl = nextOf([35,45,55,65,75,85,95]), add = DATA.forgotten.filter(f => f.l === nl);
-    h += tile('forgotten','Forgotten Minions', add.map(f => img(f.icon,'')).join(''), `${DATA.forgotten.filter(f=>f.l<=reached()).length} of 21. Next at level ${nl}${overMax(nl)}`, false, 'trio');
+    h += tile('forgotten','Forgotten Minions', add.map(f => img(f.icon,'')).join(''), `${DATA.forgotten.filter(f=>f.l<=S.level).length} of 21. Next at level ${nl}${overMax(nl)}`, false, 'trio');
   }
   if (!done.champions) {
     const c = nextChamp();
-    h += tile('champions','Next champion', img(c.img,'') + (c.l ? `Lv ${c.l}` : `Tier ${c.tier}`), c.name + overMax(c.l||0), (c.tier && !champOpen(c)) || spoil(c.l||0));
+    h += tile('champions','Next champion', img(c.img,'') + (c.l ? `Lvl ${c.l}` : `Tier ${c.tier}`), c.name + overMax(c.l||0), (c.tier && !champOpen(c)) || spoil(c.l||0));
   }
   if (!done.daily) {
-    const d = DAILY.find(x => x[0] > reached());
-    h += d ? tile('daily','Daily things', img(d[1],'')+`Lv ${d[0]}`, `${d[1]} is next`)
+    const d = DAILY.find(x => x[0] > S.level);
+    h += d ? tile('daily','Daily things', img(d[1],'')+`Lvl ${d[0]}`, `${d[1]} is next`)
            : tile('daily','Daily things', img('The Body Snatcher','')+'Later', 'Body Snatcher needs the Time Machine');
   }
   if (!done.spell) {
     const nx = nextOf(SPELL);
-    h += tile('spell','Spell book', `${img('SpellBook Button 0','')}Page ${SPELL.indexOf(nx)}`, `Page ${SPELL.indexOf(nx)+1} at level ${nx}${overMax(nx)}`);
+    h += tile('spell','Spell book', `${img('SpellBook Button 0','')}${SPELL.indexOf(nx) ? `Page ${SPELL.indexOf(nx)}` : 'None'}`, `Page ${SPELL.indexOf(nx)+1} at level ${nx}${overMax(nx)}`);
   }
   if (!done.events) {
-    const e = EVENTS.find(x => x[0] > reached());
-    h += tile('events','Events', `Lv ${e[0]}`, `${e[1]} unlocks`);
+    const e = EVENTS.find(x => x[0] > seen());
+    h += tile('events','Events', `Lvl ${e[0]}`, `${e[1]} unlocks`);
   }
   if (S.max >= 200) {
     const n = legendaryNext(1)[0];
-    h += tile('legendary','Legendary cravings', n ? `Lv ${legLevel(n)}` : 'All done', n ? 'Next one' : '', n && spoil(legLevel(n)));
+    h += tile('legendary','Legendary cravings', n ? `Lvl ${legLevel(n)}` : 'All done', n ? 'Next one' : '', n && spoil(legLevel(n)));
   }
   const f = DATA.feats[S.tier-1];
   h += tile('feats',`Feats, tier ${S.tier}`, `${img(f.icon,'')}<span>${doneCount(S.tier)}/4</span>`, `Unlocks ${f.unlock}`);
@@ -336,8 +343,8 @@ function renderTimeline() {
   for (let n = 1; n <= S.max; n++) {
     if (S.hideDone && n < L) continue;
     const r = reward(n), x = [];
-    const yours = n > L && n <= reached() ? ', already yours' : '';
-    DATA.forgotten.filter(f => f.l === n).forEach(f => x.push(`${img(f.icon,'')}${f.name}${yours}`));
+    const yours = n > L && n <= seen() ? ', already yours' : '';
+    DATA.forgotten.filter(f => f.l === n).forEach(f => x.push(`${img(f.icon,'')}${f.name}`));
     EVENTS.filter(e => e[0] === n).forEach(e => x.push(`${e[1]} unlocks${yours}`));
     if (canBlock()) BLOCKABLE.filter(b => b[1] === n).forEach(b => x.push(`${img(b[2],'')}Can block ${b[0]}`));
     const b = DATA.bands.find(b => b.lo === n);
@@ -362,7 +369,7 @@ function tierCard(t, current) {
     : `<div class="unlock">${img(f.icon,'')}${complete ? 'Unlocked' : 'Unlocks'} ${f.unlock}</div>`;
   return `<article class="tier"><div class="rod"><h2>Tier ${t}</h2><span>${need ? `max ${need}` : `${doneCount(t)}/4`}</span></div>
     <div class="paper">${unlock}<div class="tasks">${f.tasks.map(([task,ti,rw,ri],i) =>
-      `<button type="button" class="task" data-task="${t}-${i}" aria-pressed="${isDone(t,i)}"><span class="tick" aria-hidden="true"></span><span class="art">${img(ti,'')}</span><span>${task.replace(/\.$/,'')}</span><span class="rw">${img(ri,'')}${rw}</span></button>`).join('')}</div></div></article>`;
+      `<button type="button" class="task" data-task="${t}-${i}" aria-pressed="${isDone(t,i)}"><span class="art">${img(ti,'')}</span><span class="what"><span class="name">${task.replace(/\.$/,'')}</span><span class="rw">${img(ri,'')}${rw}</span></span><span class="tick" aria-hidden="true"><svg viewBox="0 0 9 7"><path d="M0 3h2v1h1v1h1V4h1V3h1V2h1V1h1V0h1v2H8v1H7v1H6v1H5v1H4v1H3V6H2V5H1V4H0z"/></svg></span></button>`).join('')}</div></div></article>`;
 }
 const chevron = up => `<svg viewBox="0 0 16 10" aria-hidden="true"><path d="${up?'M0 10L8 0l8 10z':'M0 0l8 10 8-10z'}"/></svg>`;
 function renderFeats() {
@@ -424,6 +431,8 @@ S.bonus = Math.max(0, parseInt(S.bonus,10) || 0);
 S.blocks = Array.isArray(S.blocks) ? S.blocks : [];
 S.floor = Math.max(1, parseInt(S.floor,10) || 1);
 S.done = S.done && typeof S.done === 'object' ? S.done : {};
+if (stored && stored.v !== 3) S.tier = S.floor = featFloor();
+S.v = 3;
 applyFloor(); save(); syncInputs();
 document.querySelectorAll('[data-sprite]').forEach(i => i.src = SPRITES[i.dataset.sprite]);
 
