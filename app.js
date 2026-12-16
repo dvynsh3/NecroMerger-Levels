@@ -59,7 +59,7 @@ const spoil = l => l > 100 && l > seen();
 const veil = (l, key, html) => spoil(l) && !revealed.has(key)
   ? `<div class="spoil" data-spoil="${key}" tabindex="0" role="button" aria-label="Show spoiler"><div>${html}</div></div>` : html;
 const band = l => [...DATA.bands].reverse().find(b => b.lo <= l);
-const cravingFood = base => Math.round(base * (1 + S.bonus/100));
+const cravingFood = base => S.bonus ? Math.round(base * S.bonus/100) : base;
 const slotsAt = l => SLOTS.filter(s => l >= s).length;
 const blockSlots = () => S.max >= 100 ? 5 : 3;
 const canBlock = () => S.max >= 60;
@@ -126,7 +126,7 @@ function cravingsCard() {
     <div class="stat"><small>Slots</small><b>${slots} of 3</b></div>
     <div class="stat"><small>Each gives</small>${food(cf)}</div>
     <div class="stat"><small>To level ${toNext ? L+1 : 'up'}</small><b>${toNext ? '≈ '+fmt(toNext) : 'maxed'}</b></div></div>`;
-  h += `<p class="note">${S.bonus ? `${fmt(b.food)} base plus your ${S.bonus}% bonus.` : 'Base amount. Add your craving bonus at the top.'}${toNext ? ' The count is cravings alone, without other feeding.' : ''}</p>`;
+  h += `<p class="note">${S.bonus ? `${fmt(b.food)} base, times your ${S.bonus}% bonus.` : 'Base amount. Add your craving bonus at the top.'}${toNext ? ' The count is cravings alone, without other feeding.' : ''}</p>`;
   if (SLOTS[slots]) h += `<p class="note">Next slot at level ${SLOTS[slots]}.</p>`;
 
   if (canBlock()) {
@@ -155,7 +155,7 @@ function cravingsCard() {
 function guideDialog() {
   const L = S.level, b = band(L);
   const current = [...GUIDE_BLOCKS].reverse().find(g => g[0] <= L);
-  let h = GUIDE_BLOCKS.map(g => `<div class="row"><b class="num" style="width:62px">${g[0]}${g[0]===42?'+':''}</b><span class="grow">${g[1].join(', ')}</span>${g===current?'<span class="tag">you</span>':''}</div>`).join('');
+  let h = GUIDE_BLOCKS.map(g => `<div class="row"><b class="num" style="width:46px">${g[0]}${g[0]===42?'+':''}${g===current?'<br><span class="tag">you</span>':''}</b><span class="grow blk">${g[1].map(n => `<span>${img((BLOCKABLE.find(x => x[0]===n)||[])[2],'ico sm')}${n}</span>`).join('')}</span></div>`).join('');
   if (current && b) {
     const idle = current[1].filter(n => !b.r.some(e => isCreature(e[1], n)));
     if (idle.length) h += `<p class="note">${idle.join(' and ')} ${idle.length>1?'aren’t':'isn’t'} in your random pool at level ${L}, so blocking ${idle.length>1?'them':'it'} changes nothing yet.</p>`;
@@ -221,7 +221,7 @@ const champOpen = c => c.tier ? S.tier >= c.tier : S.level >= c.l;
 const champWhen = c => c.tier ? `Feat tier ${c.tier}` : `Level ${c.l}`;
 function champBlock(c) {
   const h = `<div class="row">${img(c.img,'ico big')}<div class="grow"><b class="num">${c.name}</b><br><span class="tag">${champWhen(c)}. Merge ${c.from}</span></div></div>
-    <div class="stats"><div class="stat"><small>Health</small><b>${c.hp}</b></div><div class="stat"><small>${c.chest}</small>${img(c.ci,'ico sm mid')}</div><div class="stat"><small>Feed</small><span class="fd">${c.feed}<img src="${SPRITES.Food}" alt="food"></span></div></div>
+    <div class="stats"><div class="stat"><small>Health</small><b>${c.hp}</b></div><div class="stat"><small>Reward</small>${img(c.ci,'ico sm mid')}</div><div class="stat"><small>Feed</small><span class="fd">${c.feed}<img src="${SPRITES.Food}" alt="food"></span></div></div>
     ${c.drops ? `<p class="note">${c.drops}</p>` : ''}`;
   return c.tier && !champOpen(c) && !revealed.has('king')
     ? `<div class="spoil" data-spoil="king" tabindex="0" role="button" aria-label="Show spoiler"><div>${h}</div></div>`
@@ -279,7 +279,7 @@ function renderOverview() {
   let h = `<button type="button" class="hero bone" data-go="rewards"><span class="hero-top">${img(devourer(L),'dev')}`;
   if (L < S.max) {
     const r = reward(L+1);
-    h += `<span class="grow" style="flex:1;min-width:0"><strong>Lvl ${L+1}</strong><span class="what">${spoil(L+1) ? 'Spoiler' : r.text}</span>${food(r.food)}</span>${spoil(L+1)?'':img(r.icon)}`;
+    h += `<span class="grow" style="flex:1;min-width:0"><strong>Next lvl ${L+1}</strong><span class="what">${spoil(L+1) ? 'Spoiler' : r.text}</span>${food(r.food)}</span>${spoil(L+1)?'':img(r.icon)}`;
   } else h += `<span><strong>Run complete</strong><span class="what">Time to use the Time Machine.</span></span>`;
   h += `</span>${xp}`;
   const later = [L+2, L+3].filter(n => n <= S.max);
@@ -356,7 +356,7 @@ function renderTimeline() {
     if (b) x.push(`Cravings ${n===3?'start at':'now give'} ${food(cravingFood(b.food))}`);
     if (n > 100) for (let k = 1; k <= 302; k++) if (legLevel(k) === n) x.push(`Legendary craving ${k}${LEG_SCRIPT[k] ? ': '+LEG_SCRIPT[k] : ''}`);
     const inner = `<div class="grow">${r.text}${n>1?`<br><span class="need">${food(r.food)}</span>`:''}${x.map(t => `<div class="extra">${t}</div>`).join('')}</div>${img(r.icon,'ico')}`;
-    rows += `<div class="lv${n<=L?' done':''}${n===L?' here':''}" ${n===L?'id="here" aria-current="step"':''}><span class="n">${n}</span>${veil(n,'t'+n,`<div class="lvrow">${inner}</div>`).replace('class="spoil"','class="spoil grow"')}</div>`;
+    rows += `<div class="lv${n<=L?' done':''}${n===L+1?' here':''}" ${n===L+1?'id="here" aria-current="step"':''}><span class="n">${n}</span>${veil(n,'t'+n,`<div class="lvrow">${inner}</div>`).replace('class="spoil"','class="spoil grow"')}</div>`;
   }
   $('timeline').innerHTML = `<div class="tl-top"><span><b class="num">Level ${L} of ${S.max}</b><br><span class="tag">${S.max-L} to go</span></span><button type="button" class="btn" data-hide>${S.hideDone?'Show previous':'Hide previous'}</button></div>
     ${rows}<div class="end">Time Machine: run max ${S.max} reached</div>`;

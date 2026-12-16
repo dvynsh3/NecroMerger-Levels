@@ -27,14 +27,14 @@ h2,h3,.pix,.num,strong{text-shadow:0 2px 0 #0008}
 .stepper svg,.pct svg{width:16px;height:16px;fill:currentColor;flex:none;shape-rendering:crispEdges}
 .stepper input{width:50px;height:100%;text-align:center;background:none;border:0;font:21px var(--pix)}
 #max{width:100%;padding:0 6px;font:19px var(--pix)}
-.pct{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;font-size:21px}
-.pct svg{width:14px;height:14px;color:var(--orange)}
+.pct{display:flex;align-items:center;justify-content:center;gap:0;padding:0 6px;font-size:21px}
+.pct .plus{font:21px var(--pix);margin-right:-3px}
 .pct input{width:48px;text-align:center;background:none;border:0;font:21px var(--pix);color:var(--text)}
 
 /* bottom bar */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);border-top:3px solid var(--bone);max-width:520px;margin:0 auto}
 #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:14px var(--pix);color:#b9c4ee}
-#nav img{width:28px;height:28px;opacity:.75}
+#nav img{width:36px;height:36px;opacity:.75}
 #nav button[aria-current]{color:var(--yellow);background:var(--deep)}
 #nav button[aria-current] img{opacity:1}
 
@@ -112,7 +112,7 @@ details.mini .bar{display:none}
 .hero-top .ico{width:46px;height:46px}
 .hero strong{display:block;font-size:24px;line-height:1.1;color:var(--orange)}
 .hero .what{display:block;font-size:16px;line-height:1.2}
-.xp{position:relative;height:16px;background:var(--deep);border:2px solid #000a;border-radius:3px;margin:4px 0;overflow:hidden}
+.xp{position:relative;height:16px;background:var(--deep);border:2px solid #cfe0ff;border-radius:3px;margin:4px 0;overflow:hidden}
 .xp i{display:block;height:100%;background:var(--stat)}
 .xp span{position:absolute;inset:0;text-align:center;font:13px/12px var(--pix)}
 .after{display:grid;grid-template-columns:1fr 1fr;gap:4px}
@@ -216,7 +216,7 @@ dialog form{text-align:center;margin-top:8px}
 /* short phones: a shorter screen once scaled to 390px wide */
 @media (max-height:740px){
   :root{--head:calc(58px + env(safe-area-inset-top));--nav:calc(52px + env(safe-area-inset-bottom))}
-  #nav img{width:24px;height:24px}
+  #nav img{width:30px;height:30px}
   #overview{gap:4px;padding:4px 8px;min-height:0}
   #overview .bone{border-width:8px;border-image-width:8px}
   .hero-top .dev{width:80px;height:48px}
@@ -262,3 +262,6 @@ dialog form{text-align:center;margin-top:8px}
 dialog:focus,dialog:focus-visible{outline:0}
 .lv .lvrow{flex:1;min-width:0}
 .lv .lvrow>.grow{flex:1}
+
+.blk{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+.blk>span{display:inline-flex;align-items:center;gap:4px}
