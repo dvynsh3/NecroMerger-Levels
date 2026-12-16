@@ -205,7 +205,7 @@ body.on-feats{padding-bottom:0}
 .pager svg{width:14px;height:9px;fill:var(--orange)}
 .jump{padding:0 6px;text-align:center}
 
-dialog{margin:auto;width:min(92vw,420px);max-height:85dvh;background:transparent;color:var(--text)}
+dialog{border:0;padding:0;margin:auto;width:min(92vw,420px);max-height:85dvh;background:transparent;color:var(--text)}
 dialog::backdrop{background:#000b}
 dialog form{text-align:center;margin-top:8px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nav) + 56px);max-width:360px;margin:0 auto;z-index:9;background:var(--orange);color:#231000;border-radius:5px;padding:10px 14px;text-align:center;font:20px var(--pix)}
@@ -263,5 +263,7 @@ dialog:focus,dialog:focus-visible{outline:0}
 .lv .lvrow{flex:1;min-width:0}
 .lv .lvrow>.grow{flex:1}
 
-.blk{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
-.blk>span{display:inline-flex;align-items:center;gap:4px}
+.blk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.blk>span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;min-width:0}
+.blk em{font-style:normal;font-size:13px;line-height:1.05}
+.lv{scroll-margin-top:calc(var(--head) + 6px)}

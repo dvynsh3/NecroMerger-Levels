@@ -155,7 +155,7 @@ function cravingsCard() {
 function guideDialog() {
   const L = S.level, b = band(L);
   const current = [...GUIDE_BLOCKS].reverse().find(g => g[0] <= L);
-  let h = GUIDE_BLOCKS.map(g => `<div class="row"><b class="num" style="width:46px">${g[0]}${g[0]===42?'+':''}${g===current?'<br><span class="tag">you</span>':''}</b><span class="grow blk">${g[1].map(n => `<span>${img((BLOCKABLE.find(x => x[0]===n)||[])[2],'ico sm')}${n}</span>`).join('')}</span></div>`).join('');
+  let h = GUIDE_BLOCKS.map(g => `<div class="row"><b class="num" style="width:46px">${g[0]}${g[0]===42?'+':''}${g===current?'<br><span class="tag">you</span>':''}</b><span class="grow blk">${g[1].map(n => `<span>${img((BLOCKABLE.find(x => x[0]===n)||[])[2],'ico')}<em>${n}</em></span>`).join('')}</span></div>`).join('');
   if (current && b) {
     const idle = current[1].filter(n => !b.r.some(e => isCreature(e[1], n)));
     if (idle.length) h += `<p class="note">${idle.join(' and ')} ${idle.length>1?'aren’t':'isn’t'} in your random pool at level ${L}, so blocking ${idle.length>1?'them':'it'} changes nothing yet.</p>`;
@@ -356,12 +356,12 @@ function renderTimeline() {
     if (b) x.push(`Cravings ${n===3?'start at':'now give'} ${food(cravingFood(b.food))}`);
     if (n > 100) for (let k = 1; k <= 302; k++) if (legLevel(k) === n) x.push(`Legendary craving ${k}${LEG_SCRIPT[k] ? ': '+LEG_SCRIPT[k] : ''}`);
     const inner = `<div class="grow">${r.text}${n>1?`<br><span class="need">${food(r.food)}</span>`:''}${x.map(t => `<div class="extra">${t}</div>`).join('')}</div>${img(r.icon,'ico')}`;
-    rows += `<div class="lv${n<=L?' done':''}${n===L+1?' here':''}" ${n===L+1?'id="here" aria-current="step"':''}><span class="n">${n}</span>${veil(n,'t'+n,`<div class="lvrow">${inner}</div>`).replace('class="spoil"','class="spoil grow"')}</div>`;
+    rows += `<div class="lv${n<=L?' done':''}${n===L+1?' here':''}" ${n===L+1?'id="here" aria-current="step"':n===L?'id="cur"':''}><span class="n">${n}</span>${veil(n,'t'+n,`<div class="lvrow">${inner}</div>`).replace('class="spoil"','class="spoil grow"')}</div>`;
   }
   $('timeline').innerHTML = `<div class="tl-top"><span><b class="num">Level ${L} of ${S.max}</b><br><span class="tag">${S.max-L} to go</span></span><button type="button" class="btn" data-hide>${S.hideDone?'Show previous':'Hide previous'}</button></div>
     ${rows}<div class="end">Time Machine: run max ${S.max} reached</div>`;
 }
-const scrollHere = () => { const el = $('here'); if (el) el.scrollIntoView({block:'start'}); };
+const scrollHere = () => { const el = $('cur') || $('here'); if (el) el.scrollIntoView({block:'start'}); };
 
 /* ---------- Feats ---------- */
 function tierCard(t, current) {
