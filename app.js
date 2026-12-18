@@ -292,23 +292,28 @@ function renderOverview() {
     const uniq = list => { const got = new Set(); return list.filter(e => !got.has(e[1]) && got.add(e[1])); };
     const sc = uniq(b.s), rest = uniq(b.r.filter(e => !on.some(x => isCreature(e[1],x))));
     const group = (cls, name, list) => list.length ? `<span class="group ${cls}"><span class="gname">${name}</span><span class="pool">${list.map(e => `<span title="${e[0]}× ${e[1]}">${img(e[2],'')}<em>${e[0]}</em></span>`).join('')}</span></span>` : '';
-    h += `<button type="button" class="bone tile cravetile" data-go="cravings"><h3>Cravings, ${slotsAt(L)} slot${slotsAt(L)>1?'s':''}</h3>
+    h += `<button type="button" class="bone tile cravetile" data-go="cravings"><h3>Cravings, ${slotsAt(L)} slot${slotsAt(L)>1?'s':''}, ${S.bonus ? S.bonus + '%' : '???'} bonus</h3>
       <span class="crave-line">${food(f)}<span>${n ? `≈ ${fmt(n)} to level up` : 'run complete'}</span></span>
       <span class="split${sc.length && rest.length ? ' two' : ''}">${group('scripted', 'Scripted', sc)}${group('rest', sc.length ? 'Other cravings' : 'Random cravings', rest)}</span></button>`;
   } else h += `<button type="button" class="bone tile" data-go="cravings"><h3>Cravings</h3><p>Start at level 3</p></button>`;
 
   const tiles = [];
+  const ARR = '<svg class="arr" viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1v1H4v1H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0zM5 0h2v1h1v1h1v1h1v1H9v1H8v1H7v1H5V6h1V5h1V4h1V3H7V2H6V1H5z"/></svg>';
   if (!done.lair) {
     const i = LAIR.filter(x => x[0] <= L).length-1, [,w,ht] = LAIR[i], nx = LAIR[i+1];
-    tiles.push(tile('lair','Lair', `${miniLair(w,ht,nx[1],nx[2])}<span>${w}×${ht}</span>`, `${nx[1]}×${nx[2]} at level ${nx[0]}`));
+    const cur = i ? img('Rewards Lair Expansion '+i,'') : `<span class="nada">${w}×${ht}</span>`;
+    tiles.push(tile('lair','Lair', `<span class="pair">${cur}${ARR}${img('Rewards Lair Expansion '+(i+1),'')}</span>`, `${w}×${ht} to ${nx[1]}×${nx[2]} at level ${nx[0]}`));
   }
   if (!done.forgotten) {
     const nl = nextOf([35,45,55,65,75,85,95]), add = DATA.forgotten.filter(f => f.l === nl);
-    tiles.push(tile('forgotten','Forgotten Minions', add.map(f => img(f.icon,'')).join(''), `${DATA.forgotten.filter(f=>f.l<=S.level).length} of 21. Next at level ${nl}${overMax(nl)}`, false, 'trio'));
+    const lastL = Math.max(...DATA.forgotten.filter(f => f.l <= S.level).map(f => f.l)), prev = DATA.forgotten.filter(f => f.l === lastL);
+    const have = DATA.forgotten.filter(f => f.l <= S.level).length;
+    const grp = list => `<span class="mini2">${list.map(f => img(f.icon,'')).join('')}</span>`;
+    tiles.push(tile('forgotten','Forgotten Minions', `<span class="pair">${grp(prev)}${ARR}${grp(add)}</span>`, `${have} to ${have+add.length} of 21 at level ${nl}${overMax(nl)}`));
   }
   if (!done.champions) {
     const c = nextChamp();
-    tiles.push(tile('champions','Next champion', img(c.img,'') + (c.l ? `Lvl ${c.l}` : `Tier ${c.tier}`), c.name + overMax(c.l||0), (c.tier && !champOpen(c)) || spoil(c.l||0)));
+    tiles.push(tile('champions','Next champion', img(c.img,'') + (c.l ? `at Lvl ${c.l}` : `Tier ${c.tier}`), c.name + overMax(c.l||0), (c.tier && !champOpen(c)) || spoil(c.l||0)));
   }
   if (!done.daily) {
     const d = DAILY.find(x => x[0] > S.level);
@@ -316,8 +321,8 @@ function renderOverview() {
            : tile('daily','Daily things', img('The Body Snatcher','')+'Later', 'Body Snatcher needs the Time Machine'));
   }
   if (!done.spell) {
-    const nx = nextOf(SPELL);
-    tiles.push(tile('spell','Spell book', `${img('SpellBook Button 0','')}${SPELL.indexOf(nx) ? `Page ${SPELL.indexOf(nx)}` : 'None'}`, `Page ${SPELL.indexOf(nx)+1} at level ${nx}${overMax(nx)}`));
+    const nx = nextOf(SPELL), p = SPELL.indexOf(nx);
+    tiles.push(tile('spell','Spell book', `<span class="pair">${img('Spell Page '+p,'')}${ARR}${img('Spell Page '+(p+1),'')}</span>`, `Page ${p ? p : 'none'} to ${p+1} at level ${nx}${overMax(nx)}`));
   }
   if (!done.events) {
     const e = EVENTS.find(x => x[0] > seen());
@@ -328,16 +333,17 @@ function renderOverview() {
     tiles.push(tile('legendary','Legendary cravings', n ? `Lvl ${legLevel(n)}` : 'All done', n ? 'Next one' : '', n && spoil(legLevel(n))));
   }
   const f = DATA.feats[S.tier-1];
-  tiles.push(tile('feats',`Feats, tier ${S.tier}`, `${img(f.icon,'')}<span>${doneCount(S.tier)}/4</span>`, `Unlocks ${f.unlock}`));
-  const slim = t => t.replace('class="tile ', 'class="tile strip ');
+  const featsBar = `<button type="button" class="bone tile featbar" data-go="feats"><h3>Tier ${S.tier} Feats (${doneCount(S.tier)}/4)</h3><span class="fu">Unlocks ${f.unlock}${img(f.icon,'')}</span></button>`;
+  const slim = t => t.replace('class="bone tile ', 'class="bone tile strip ').replace('class="tile ', 'class="tile strip ');
   /* late in the game little is left to unlock: slim strips, and cravings get the space */
-  const sparse = tiles.length <= 2;
+  const sparse = tiles.length <= 1;
   $('overview').classList.toggle('sparse', sparse);
   if (sparse) h += tiles.map(slim).join('');
   else {
     const last = tiles.length % 2 ? slim(tiles.pop()) : '';
     h += `<div class="tiles">${tiles.join('')}</div>${last}`;
   }
+  h += featsBar;
   $('overview').innerHTML = h;
 }
 
@@ -419,16 +425,16 @@ function jump(id) {
 }
 
 function syncInputs() {
-  $('lvl').value = S.level; $('max').value = S.max; $('bonus').value = S.bonus;
+  $('lvl').value = 'Lvl ' + S.level; $('max').value = S.max; $('bonus').value = 'Cravings: ' + (S.bonus ? S.bonus + '%' : '???');
 }
 function setLevel(n, typing) {
   S.level = Math.min(S.max, Math.max(1, n));
   applyFloor(); save();
-  if (!typing) $('lvl').value = S.level;
+  if (!typing) $('lvl').value = document.activeElement === $('lvl') ? S.level : 'Lvl ' + S.level;
   render();
 }
 
-$('max').innerHTML = MAXES.map(m => `<option value="${m}">${m}</option>`).join('');
+$('max').innerHTML = MAXES.map(m => `<option value="${m}">Max lvl ${m}</option>`).join('');
 S.max = MAXES.includes(+S.max) ? +S.max : 50;
 S.level = Math.min(S.max, Math.max(1, parseInt(S.level,10) || 1));
 S.tier = Math.min(39, Math.max(1, parseInt(S.tier,10) || 1));
@@ -454,7 +460,7 @@ $('bonus').oninput = e => {
   S.bonus = +e.target.value || 0; save(); render();
 };
 for (const id of ['lvl','bonus']) {
-  $(id).onfocus = e => e.target.select();
+  $(id).onfocus = e => { const t = e.target; t.value = id === 'lvl' ? S.level : (S.bonus || ''); setTimeout(() => t.select(), 0); };
   $(id).onblur = syncInputs;
   $(id).onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 }

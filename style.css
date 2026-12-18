@@ -4,7 +4,7 @@
   --orange:#ffa22b; --yellow:#f6ee78; --text:#fff; --dim:#c3b3cd; --leather:#ad6c47;
   --pix:'Necro',system-ui,sans-serif;
   --nav:calc(58px + env(safe-area-inset-bottom));
-  --head:calc(64px + env(safe-area-inset-top));
+  --head:calc(52px + env(safe-area-inset-top));
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -19,17 +19,17 @@ h1,h2,h3,b,strong,.pix{font-family:var(--pix);font-weight:400;letter-spacing:.01
 h2,h3,.pix,.num,strong{text-shadow:0 2px 0 #0008}
 
 /* header */
-#head{position:sticky;top:0;z-index:5;height:var(--head);background:var(--deep);border-bottom:3px solid var(--bone);display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-content:center;padding:env(safe-area-inset-top) 10px 0}
+#head{position:sticky;top:0;z-index:5;height:var(--head);background:var(--deep);border-bottom:3px solid var(--bone);display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.25fr);gap:6px;align-content:center;padding:env(safe-area-inset-top) 10px 0}
 .field label{display:block;font-size:13px;line-height:1.2;color:var(--dim);margin-bottom:2px;white-space:nowrap}
 .stepper,.pct,#max{height:36px;background:var(--ink);border:2px solid var(--bone);border-radius:5px}
 .stepper{display:flex;align-items:center}
-.stepper button{width:42px;height:100%;display:grid;place-items:center;color:var(--orange)}
+.stepper button{width:32px;height:100%;display:grid;place-items:center;color:var(--orange)}
 .stepper svg,.pct svg{width:16px;height:16px;fill:currentColor;flex:none;shape-rendering:crispEdges}
-.stepper input{width:50px;height:100%;text-align:center;background:none;border:0;font:21px var(--pix)}
-#max{width:100%;padding:0 6px;font:19px var(--pix)}
-.pct{display:flex;align-items:center;justify-content:center;gap:0;padding:0 6px;font-size:21px}
+.stepper input{width:68px;height:100%;text-align:center;background:none;border:0;font:19px var(--pix);padding:0}
+#max{width:100%;padding:0 2px;font:17px var(--pix)}
+.pct{display:flex;align-items:center;justify-content:center;padding:0 4px}
 .pct .plus{font:21px var(--pix);margin-right:-3px}
-.pct input{width:48px;text-align:center;background:none;border:0;font:21px var(--pix);color:var(--text)}
+.pct input{width:100%;min-width:0;text-align:center;background:none;border:0;font:17px var(--pix);color:var(--text);padding:0}
 
 /* bottom bar */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);border-top:3px solid var(--bone);max-width:520px;margin:0 auto}
@@ -267,3 +267,35 @@ dialog:focus,dialog:focus-visible{outline:0}
 .blk>span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;min-width:0}
 .blk em{font-style:normal;font-size:13px;line-height:1.05}
 .lv{scroll-margin-top:calc(var(--head) + 6px)}
+
+/* overview: current >> next cards */
+.pair{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;min-height:0}
+.pair>img{flex:0 1 56px;min-width:0;max-height:56px;height:100%;object-fit:contain}
+.pair .nada{font:22px var(--pix);color:var(--dim)}
+.arr{width:18px;height:13px;flex:none;fill:var(--orange);vertical-align:-1px;shape-rendering:crispEdges}
+.tile p .arr{width:14px;height:10px;margin:0 1px}
+.mini2{display:grid;grid-template-columns:repeat(2,34px);gap:1px 3px;justify-content:center;align-content:center}
+.mini2 img{width:34px;height:34px;object-fit:contain}
+.featbar{flex:none;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.featbar h3{font-size:16px;white-space:nowrap}
+.fu{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;color:var(--text);text-align:right;line-height:1.1}
+.fu img{width:36px;height:36px;flex:none}
+.tile.strip .pair{width:auto;height:auto}
+.tile.strip .pair>img{width:30px;height:30px}
+.tile.strip .mini2{grid-template-columns:repeat(3,22px)}
+.tile.strip .mini2 img{width:22px;height:22px}
+@media (max-height:740px){
+  .mini2{grid-template-columns:repeat(2,26px)}
+  .mini2 img{width:26px;height:26px}
+  .pair>img{max-height:40px}
+  .fu img{width:28px;height:28px}
+  .featbar h3{font-size:14px}.fu{font-size:13px}
+}
+.tiles .big .mini2 img{width:34px;height:34px;max-height:none;flex:none;margin:0}
+.tiles .big .pair>img{width:auto;max-height:56px;flex:0 1 56px}
+.tiles .big .pair{gap:4px}
+.tiles .strip .big .mini2 img{width:22px;height:22px}
+@media (max-height:740px){
+  .tiles .big .mini2 img{width:24px;height:24px}
+  .tiles .big .pair>img{max-height:40px}
+}
