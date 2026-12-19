@@ -26,10 +26,10 @@ h2,h3,.pix,.num,strong{text-shadow:0 2px 0 #0008}
 .stepper button{width:32px;height:100%;display:grid;place-items:center;color:var(--orange)}
 .stepper svg,.pct svg{width:16px;height:16px;fill:currentColor;flex:none;shape-rendering:crispEdges}
 .stepper input{width:68px;height:100%;text-align:center;background:none;border:0;font:19px var(--pix);padding:0}
-#max{width:100%;padding:0 2px;font:17px var(--pix)}
+#max{width:100%;padding:0 0 0 9px;font:15px var(--pix)}
 .pct{display:flex;align-items:center;justify-content:center;padding:0 4px}
 .pct .plus{font:21px var(--pix);margin-right:-3px}
-.pct input{width:100%;min-width:0;text-align:center;background:none;border:0;font:17px var(--pix);color:var(--text);padding:0}
+.pct input{width:100%;min-width:0;text-align:center;background:none;border:0;font:16px var(--pix);color:var(--text);padding:0}
 
 /* bottom bar */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);border-top:3px solid var(--bone);max-width:520px;margin:0 auto}
@@ -104,7 +104,7 @@ details.mini .bar{display:none}
 .card details.mini{background:#0a1f4680}
 
 /* ---------- Overview: fills the screen ---------- */
-#overview{display:flex;flex-direction:column;gap:5px;height:calc(100dvh - var(--head) - var(--nav));min-height:560px;padding-bottom:6px}
+#overview{display:flex;flex-direction:column;gap:5px;height:calc(var(--appH,100dvh) - var(--head) - var(--nav));min-height:560px;padding-bottom:6px}
 #overview .bone{border-width:10px;border-image-width:10px}
 .hero{display:block;width:100%;text-align:left;flex:none}
 .hero-top{display:flex;gap:8px;align-items:center}
@@ -172,7 +172,7 @@ details.mini .bar{display:none}
 /* ---------- Feats: two parchment scrolls ---------- */
 body.on-feats #head{display:none}
 body.on-feats{padding-bottom:0}
-#feats{height:calc(100dvh - var(--nav));display:flex;flex-direction:column;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 4px 4px}
+#feats{height:calc(var(--appH,100dvh) - var(--nav));display:flex;flex-direction:column;gap:4px;padding:calc(4px + env(safe-area-inset-top)) 4px 4px}
 .tier{flex:1;min-height:0;display:flex;flex-direction:column}
 .rod{flex:none;height:36px;border-style:solid;border-color:transparent;border-width:0 62px;border-image:url(art-rod.png) 0 84 fill/0 62px stretch;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:3px;white-space:nowrap}
 .rod h2{font-size:21px;font-weight:400;color:#fff;text-shadow:0 2px 0 #5d2b12,1px 0 0 #5d2b12,-1px 0 0 #5d2b12}
@@ -274,7 +274,7 @@ dialog:focus,dialog:focus-visible{outline:0}
 .pair .nada{font:22px var(--pix);color:var(--dim)}
 .arr{width:18px;height:13px;flex:none;fill:var(--orange);vertical-align:-1px;shape-rendering:crispEdges}
 .tile p .arr{width:14px;height:10px;margin:0 1px}
-.mini2{display:grid;grid-template-columns:repeat(2,34px);gap:1px 3px;justify-content:center;align-content:center}
+.mini2{display:grid;grid-template-columns:repeat(2,var(--m,34px));gap:1px 3px;justify-content:center;align-content:center}
 .mini2 img{width:34px;height:34px;object-fit:contain}
 .featbar{flex:none;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;text-align:left}
 .featbar h3{font-size:16px;white-space:nowrap}
@@ -291,11 +291,25 @@ dialog:focus,dialog:focus-visible{outline:0}
   .fu img{width:28px;height:28px}
   .featbar h3{font-size:14px}.fu{font-size:13px}
 }
-.tiles .big .mini2 img{width:34px;height:34px;max-height:none;flex:none;margin:0}
+.mini2{--m:34px}
+.tiles .big .mini2 img{width:var(--m);height:var(--m);max-height:none;flex:none;margin:0}
 .tiles .big .pair>img{width:auto;max-height:56px;flex:0 1 56px}
 .tiles .big .pair{gap:4px}
-.tiles .strip .big .mini2 img{width:22px;height:22px}
+.tiles .strip .big .mini2{--m:22px}
 @media (max-height:740px){
-  .tiles .big .mini2 img{width:24px;height:24px}
+  .tiles .big .mini2{--m:24px}
   .tiles .big .pair>img{max-height:40px}
 }
+
+.mini2>img:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}
+.mini2.m5{display:block;position:relative;width:calc(var(--m)*1.85);height:calc(var(--m)*1.85)}
+.tiles .big .mini2.m5 img{position:absolute;grid-column:auto}
+.mini2.m5>img:nth-child(1){left:0;top:0;z-index:1}
+.mini2.m5>img:nth-child(2){right:0;top:0;z-index:1}
+.mini2.m5>img:nth-child(3){left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
+.mini2.m5>img:nth-child(4){left:0;bottom:0;z-index:3}
+.mini2.m5>img:nth-child(5){right:0;bottom:0;z-index:3}
+.mini2.m5{--m:36px!important;width:calc(var(--m)*1.95);height:calc(var(--m)*1.9)}
+@media (max-height:740px){.mini2.m5{--m:30px!important}}
+.featbar{min-height:0;overflow:hidden}
+.fu img{width:34px;height:34px}

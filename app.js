@@ -308,7 +308,13 @@ function renderOverview() {
     const nl = nextOf([35,45,55,65,75,85,95]), add = DATA.forgotten.filter(f => f.l === nl);
     const lastL = Math.max(...DATA.forgotten.filter(f => f.l <= S.level).map(f => f.l)), prev = DATA.forgotten.filter(f => f.l === lastL);
     const have = DATA.forgotten.filter(f => f.l <= S.level).length;
-    const grp = list => `<span class="mini2">${list.map(f => img(f.icon,'')).join('')}</span>`;
+    const grp = list => {
+      if (list.length === 5) {            // 2×2 with the Vampire in the middle, overlapping the top pair and overlapped by the bottom pair
+        const vamp = list.find(f => f.name === 'Vampire'), o = list.filter(f => f !== vamp);
+        return `<span class="mini2 m5">${[o[0], o[1], vamp, o[2], o[3]].map(f => img(f.icon,'')).join('')}</span>`;
+      }
+      return `<span class="mini2">${list.map(f => img(f.icon,'')).join('')}</span>`;
+    };
     tiles.push(tile('forgotten','Forgotten Minions', `<span class="pair">${grp(prev)}${ARR}${grp(add)}</span>`, `${have} to ${have+add.length} of 21 at level ${nl}${overMax(nl)}`));
   }
   if (!done.champions) {
@@ -322,7 +328,7 @@ function renderOverview() {
   }
   if (!done.spell) {
     const nx = nextOf(SPELL), p = SPELL.indexOf(nx);
-    tiles.push(tile('spell','Spell book', `<span class="pair">${img('Spell Page '+p,'')}${ARR}${img('Spell Page '+(p+1),'')}</span>`, `Page ${p ? p : 'none'} to ${p+1} at level ${nx}${overMax(nx)}`));
+    tiles.push(tile('spell','Spell book', `<span class="pair">${p ? img('Spell Page '+p,'') + ARR : ''}${img('Spell Page '+(p+1),'')}</span>`, `${p ? 'Page ' + p + ' to ' + (p+1) : 'Page 1'} at level ${nx}${overMax(nx)}`));
   }
   if (!done.events) {
     const e = EVENTS.find(x => x[0] > seen());
@@ -506,4 +512,10 @@ document.addEventListener('toggle', e => {
 history.replaceState({tab:'overview'}, '');
 show('overview');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+})();
+
+// keep the layout height fixed while the on-screen keyboard is open
+(function () {
+  const set = () => { const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && window.__appH) return; window.__appH = innerHeight; document.documentElement.style.setProperty('--appH', innerHeight + 'px'); };
+  set(); addEventListener('resize', set); addEventListener('orientationchange', () => { window.__appH = 0; setTimeout(set, 300); });
 })();
