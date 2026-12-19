@@ -1,7 +1,7 @@
 /* Offline support. Serves the saved copy at once and refreshes it in the background.
    Bump VERSION when you change any file. */
 const PREFIX = 'nmlg-';
-const VERSION = PREFIX + 'v9';
+const VERSION = PREFIX + 'v11';
 const FILES = ['./','index.html','style.css','app.js','data.js','sprites.js','necrotext.woff2','art-rod.png','art-paper.png','art-bone.png','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -266,6 +266,64 @@ function renderLevels() {
   $('levels').innerHTML = open + (S.max < 200 ? legendaryCard() : '') + folded;
 }
 
+
+/* ---------- Runes ---------- */
+/* every champion's minion stations: [minion, minion sprite, station, station sprite, station level, resource] */
+const ST = {
+  'The Peasant': [['Mummy','Mummy L1','Supply Cupboard','Supply Cupboard L1',5,'Slime'],['Zombie','Zombie L1','Grave','Grave L1',5,'Mana']],
+  'The Knight': [['Werewolf','Werewolf L2','Altar','Altar L1',2,'Darkness'],['Eye Monster','Eye Monster L1','Supply Cupboard','Supply Cupboard L1',2,'Slime']],
+  'The Cleric': [['Bat','Bat L1','Altar','Altar L1',5,'Darkness'],['Shade','Shade L1','Lectern','Lectern L1',2,'Mana']],
+  'The Paladin': [['Banshee','Banshee L1','Lectern','Lectern L1',5,'Mana'],['Imp','Imp L1','Portal','Portal L1',3,'Darkness'],['Ghoul','Ghoul L1','Fridge','Fridge L1',3,'Slime']],
+  'The Rival': [['Demon','Demon L1','Portal','Portal L1',5,'Darkness'],['Abomination','Abomination L1','Fridge','Fridge L1',5,'Slime']],
+  'The Protector': [['Undead Alien','Undead Alien L1','Crashed Saucer','Crashed Saucer All L1',3,'Variable'],['Guzzler','Guzzler 1','Crashed Saucer','Crashed Saucer All L1',5,'Variable']],
+  'The Mech': [['Cherub','Cherub A','Prism','Prism L1 Ice',1,'Variable'],['Unicorn','Unicorn','Prism','Prism L1 Ice',2,'Variable']],
+  'The King': [['Runeling','Runeling Empty','Meteor','Meteor L1 All',2,'Variable'],['Holo Crab','Holo Crab L5','2D Printer','2D Printer L1 Darkness Mana',1,'Variable'],['Battle Lobster','Battle Lobster Charged','2D Printer','2D Printer L1 Darkness Mana',2,'Variable']]
+};
+/* [card title, icon, champions in order: the one whose chest drops it directly first] */
+const RUNES = [
+  ['Ice runes','Ice Runes L1',['The Peasant']],
+  ['Poison runes','Poison Runes L2',['The Knight','The Peasant']],
+  ['Blood runes','Blood Runes L2',['The Cleric','The Knight']],
+  ['Moon runes','Moon Runes L2',['The Paladin','The Cleric']],
+  ['Death runes','Death Runes L2',['The Rival','The Paladin']],
+  ['Astral coins','Astro Coin L1',['The Protector']],
+  ['Energy cubes','Energy Cube L1',['The Mech','The Protector']],
+  ['Time pieces','Time Piece L1',['The King']]
+];
+function runeStations(champs) {
+  const all = champs.flatMap((c,ci) => ST[c].map((r,ri) => ({c, ci, ri, r})));
+  const rows = [];
+  for (const res of ['Darkness','Slime','Mana']) {              // one station per resource: the direct champion's if it has one, else the lowest level
+    const cand = all.filter(x => x.r[5] === res);
+    const direct = cand.filter(x => x.ci === 0), pool = direct.length ? direct : cand;
+    const best = pool.reduce((a,b) => !a || b.r[4] < a.r[4] ? b : a, null);
+    if (best) rows.push(best);
+  }
+  const seen = new Set();
+  for (const x of all.filter(x => x.r[5] === 'Variable')) {      // one row per station, the lowest level
+    if (seen.has(x.r[2])) continue; seen.add(x.r[2]);
+    const same = all.filter(y => y.ci === x.ci && y.r[2] === x.r[2] && y.r[5] === 'Variable');
+    rows.push(same.reduce((a,b) => b.r[4] < a.r[4] ? b : a));
+  }
+  return rows.sort((a,b) => a.ci - b.ci || a.ri - b.ri);          // champion order, then the order in each champion's own list
+}
+const RES = r => r === 'Variable' ? ['Darkness','Slime','Mana'] : [r];
+function renderRunes() {
+  const byName = Object.fromEntries(CHAMPS.map(c => [c.name, c]));
+  $('runes').innerHTML = championsCard() + RUNES.map(([title, icon, champs]) => {
+    const chips = champs.map(n => { const c = byName[n], open = champOpen(c);
+      return `<span class="chip${open?'':' off'}">${img(c.img,'')}<span>${n.replace('The ','')}${open?'':`<br><small>${c.l ? 'at Lvl '+c.l : 'Tier '+c.tier}</small>`}</span></span>`; }).join('');
+    const rows = runeStations(champs).map(({c, r}) => {
+      const open = champOpen(byName[c]);
+      return `<div class="srow${open?'':' off'}">${img(r[3],'')}${img(r[1],'')}<span class="grow"><b class="num">Lvl ${r[4]} ${r[2]}</b><br><span class="tag">for ${r[0]}</span></span><span class="res" title="${r[5]}">${RES(r[5]).map(k => img(k,'')).join('')}</span></div>`;
+    }).join('');
+    let body = `<div class="chips">${chips}</div><div class="stations">${rows}</div>`;
+    const king = champs.includes('The King') && !champOpen(byName['The King']) && !revealed.has('king');
+    if (king) body = `<div class="spoil" data-spoil="king" tabindex="0" role="button" aria-label="Show spoiler"><div>${body}</div></div>`;
+    return card('rune-'+title.split(' ')[0].toLowerCase(), `${img(icon,'ico')} ${title}`, body);
+  }).join('');
+}
+
 /* ---------- Overview ---------- */
 function tile(go, title, big, small, hide, cls='') {
   return `<button type="button" class="tile bone" data-go="${go}"><h3>${title}</h3>${hide ? `<span class="big">Spoiler</span>` : `<span class="big ${cls}">${big}</span><p>${small}</p>`}</button>`;
@@ -409,7 +467,7 @@ function spoilerToast() {
 function setTier(t) { S.tier = Math.min(39, Math.max(1, t)); save(); renderFeats(); }
 
 /* ---------- shell ---------- */
-const RENDER = {timeline:renderTimeline, overview:renderOverview, levels:renderLevels, feats:renderFeats};
+const RENDER = {timeline:renderTimeline, runes:renderRunes, overview:renderOverview, levels:renderLevels, feats:renderFeats};
 const render = () => RENDER[tab]();
 function show(name) {
   tab = name;

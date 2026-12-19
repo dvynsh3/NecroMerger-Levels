@@ -32,7 +32,7 @@ h2,h3,.pix,.num,strong{text-shadow:0 2px 0 #0008}
 .pct input{width:100%;min-width:0;text-align:center;background:none;border:0;font:16px var(--pix);color:var(--text);padding:0}
 
 /* bottom bar */
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:var(--navy);border-top:3px solid var(--bone);max-width:520px;margin:0 auto}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;height:var(--nav);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:var(--navy);border-top:3px solid var(--bone);max-width:520px;margin:0 auto}
 #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:14px var(--pix);color:#b9c4ee}
 #nav img{width:36px;height:36px;opacity:.75}
 #nav button[aria-current]{color:var(--yellow);background:var(--deep)}
@@ -313,3 +313,20 @@ dialog:focus,dialog:focus-visible{outline:0}
 @media (max-height:740px){.mini2.m5{--m:30px!important}}
 .featbar{min-height:0;overflow:hidden}
 .fu img{width:34px;height:34px}
+
+/* runes tab */
+#runes .bar h2{display:flex;align-items:center;gap:6px}
+#runes .bar h2 img{width:28px;height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{display:flex;align-items:center;gap:5px;background:#0a1f4680;border-radius:4px;padding:3px 8px 3px 4px;font-size:15px;line-height:1.1}
+.chip img{width:34px;height:34px}
+.chip small{font-size:12px;color:var(--dim)}
+.srow{display:flex;align-items:center;gap:6px;padding:4px 0}
+.srow+.srow{border-top:1px solid #ffffff1a}
+.srow img{width:36px;height:36px;flex:none;object-fit:contain}
+.srow .grow{flex:1;min-width:0;line-height:1.2}
+.res{font-size:14px}
+.r-Darkness{color:#c79bff}.r-Slime{color:#7fe08f}.r-Mana{color:#7fb4ff}.r-Variable{color:var(--orange)}
+.chip.off,.srow.off{opacity:.45}
+.res{display:flex;flex:none;gap:1px}
+.srow .res img{width:24px;height:24px;image-rendering:pixelated}
